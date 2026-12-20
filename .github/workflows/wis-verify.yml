@@ -1,0 +1,56 @@
+name: WIS
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Require pull request context
+        env:
+          EVENT: ${{ github.event_name }}
+        run: test "$EVENT" = pull_request
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          repository: patons02/wis
+          ref: "802b34963d846ff3c876b6d00893cc4e41078cc9bf6cc13495c8962b3ef3d20c"
+          path: tooling
+          persist-credentials: false
+      - uses: actions/setup-node@c51defed3c66206641406608e98ae1bd1e8d327f
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Build trusted CLI
+        working-directory: tooling
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare event commits
+        id: evaluate
+        run: node tooling/ci/verify.mjs
+      - name: Upload WIS evidence
+        id: report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: wis-${{ github.run_id }}-${{ github.run_attempt }}
+          path: wis-output/result.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Require verification and evidence
+        if: always()
+        env:
+          VERIFY: ${{ steps.evaluate.outcome }}
+          REPORT: ${{ steps.report.outcome }}
+        run: |
+          test "$VERIFY" = success
+          test "$REPORT" = success

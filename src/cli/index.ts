@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { compare } from "../adapters/git.js";
+import { init } from "./init.js";
 import { Command, CommanderError } from "commander";
 import fs from "node:fs";
 import path from "node:path";
@@ -21,6 +22,14 @@ function print(value: unknown, summary?: string) {
     !json && summary ? summary : JSON.stringify(value, null, json ? 0 : 2),
   );
 }
+cli
+  .command("init")
+  .description("Install missing profile and OpenCode templates here")
+  .action(() => {
+    const report = init(process.cwd());
+    print(report);
+    if (!report.ok) process.exitCode = 1;
+  });
 function digest(root: string, contract: boolean) {
   const h = createHash("sha256");
   function walk(dir: string) {

@@ -1,4 +1,5 @@
-import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { spawn, spawnSync } from "node:child_process";
 import { Parser, type Result } from "tap-parser";
 import { safe } from "../core/contract.js";
 
@@ -68,9 +69,40 @@ export async function run(
       outcome: string;
       reason?: string;
     }>((done) => {
+      const isolated = process.env.WIS_ISOLATE === "docker";
+      const container = "wis-" + randomUUID();
+      const testArgs = [
+        "--test",
+        "--test-reporter=tap",
+        safe(isolated ? "/app" : root, target),
+      ];
       const child = spawn(
-        process.execPath,
-        ["--test", "--test-reporter=tap", safe(root, target)],
+        isolated ? "docker" : process.execPath,
+        isolated
+          ? [
+              "run",
+              "--name",
+              container,
+              "--rm",
+              "--network=none",
+              "--read-only",
+              "--cap-drop=ALL",
+              "--security-opt=no-new-privileges",
+              "--pids-limit=128",
+              "--memory=512m",
+              "--cpus=1",
+              "--user",
+              String(process.getuid!()) + ":" + String(process.getgid!()),
+              "--mount",
+              "type=bind,source=" + root + ",target=/app,readonly",
+              "--workdir=/app",
+              "--tmpfs",
+              "/tmp:rw,nosuid,nodev,size=64m",
+              "node:24.24.0-bookworm-slim",
+              "node",
+              ...testArgs,
+            ]
+          : testArgs,
         {
           cwd: root,
           env: {},
@@ -82,6 +114,12 @@ export async function run(
         failure = "";
       function stop(reason: string) {
         failure = reason;
+        if (isolated)
+          spawnSync("docker", ["rm", "-f", container], {
+            env: {},
+            stdio: "ignore",
+            timeout: 5000,
+          });
         if (child.pid)
           try {
             process.kill(-child.pid, "SIGKILL");
@@ -111,7 +149,7 @@ export async function run(
             reason: failure || String(signal),
           });
         try {
-          const parsed = parseTap(output, safe(root, target));
+          const parsed = parseTap(output, testArgs[2]);
           if (code !== 0 && parsed.outcome === "passed")
             return done({
               ...parsed,

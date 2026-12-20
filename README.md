@@ -45,7 +45,7 @@ Run `npm run typecheck` and `npm test` from the repository root. The tests build
 
 Run verification only on trusted code. Tests execute with your local OS permissions. An empty child environment and a timeout do not isolate filesystem or network access. The local digest scans regular files except directories named .git, .wis, node_modules, dist and coverage. Symlinks are rejected. Keep credentials and generated output outside the sample.
 
-A local pass does not establish Git scope, baseline regression proof or approval. Git-bound verification, protected CI, Jira import and OpenCode commands are planned. This version supports the Node test adapter only. The npm package is marked private to avoid accidental registry publication.
+A working-tree pass does not establish Git scope, baseline regression proof or approval. Use the commit comparison below for Git evidence. This version supports the Node test adapter only. The npm package is marked private to avoid accidental registry publication.
 
 ## Compare two commits
 
@@ -62,3 +62,18 @@ wis evidence ENG-142 --base "$base" --head "$head"
 Omitting the head for scope checks the index, working tree and untracked files. Commit verification uses clean temporary snapshots and the base policy. Git tree IDs and commit IDs bind the separate git-result.json report. The pilot accepts regular files only, with a 64 MiB Git buffer per invocation. Use self-contained tests without installed dependencies. Scope violations exit 2 before execution.
 
 Bug fixes require an assertion failure in the named baseline check. Crashes and missing regression proof are inconclusive. Refactor invariants must pass on both revisions. Review feature baseline passes to see whether the tests actually distinguish the change. A local result is never an approval.
+
+## OpenCode pilot
+
+Build WIS and put its CLI on your PATH (for example, run npm link in the built WIS checkout). In the target repository root run `wis init`. Review the two starter profiles and adjust the example unit target to an existing Node test. Ignore .wis/ in the target repository. Repeating init preserves edited files, reports conflicts and exits 1. No Jira account or model is needed for setup.
+
+1. Use `/refine ENG-142` with supplied ticket text, then `/spec ENG-142` for a proposed contract.
+2. Review the draft and tests with `/challenge ENG-142`. Validate and commit the agreed contract separately.
+3. On a new implementation branch use `/implement ENG-142` only with trusted code.
+4. Run `wis verify ENG-142` manually if necessary. Use `/verify ENG-142` for a read-only summary of that local evidence.
+
+The plan commands request read-only behaviour. Configure actual permissions separately. The prompts are not an access control. Without OpenCode the CLI and npm demo exercise the same checks.
+
+## GitHub Actions
+
+See the [advisory workflow guide](docs/github-actions.md) for the pinned caller template, review boundaries and sandbox checklist. The reusable workflow runs only when called. Jira import is a later milestone.

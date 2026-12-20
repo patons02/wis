@@ -1,0 +1,8 @@
+{
+  "name": "wis-pr-checks",
+  "private": true,
+  "type": "commonjs",
+  "dependencies": {
+    "danger": "14.2.0"
+  }
+}

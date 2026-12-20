@@ -7,4 +7,4 @@ permissions:
 jobs:
   wis:
     name: WIS
-    uses: patons02/wis/.github/workflows/wis-verify.yml@cb1796e6b1cb9e9c5356c7268d458cb64e3fadff1016782cd24c45d4c9e852d6
+    uses: patons02/wis/.github/workflows/wis-verify.yml@d824f78ae5679842fc8fb1a975c4c5511633f406def790d6b90d0e0d7d872963

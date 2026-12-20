@@ -1,0 +1,26 @@
+apiVersion: engineering/v1alpha1
+kind: WorkItem
+metadata:
+  id: WIS-1
+  title: Diagnose the local WIS development environment
+spec:
+  type: feature
+  intent:
+    outcome: Identify missing prerequisites before starting a work item.
+  requirements:
+    - id: REQ-001
+      description: Report Node, Git, profiles, compiler and OpenCode 2 readiness without contacting a provider.
+    - id: REQ-002
+      description: Return non-zero and a named diagnostic if a required profile is missing.
+  scope:
+    include: [src/cli/index.ts, src/cli/doctor.ts]
+  acceptance:
+    - id: AC-001
+      requirements: [REQ-001, REQ-002]
+      description: JSON diagnostics distinguish a usable local CLI from a broken profile.
+      check: doctor
+  verification:
+    checks:
+      - id: doctor
+        runner: acceptance
+        target: tests/doctor.test.mjs

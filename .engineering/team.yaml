@@ -1,0 +1,14 @@
+apiVersion: engineering/v1alpha1
+kind: TeamPolicy
+spec:
+  required: [unit]
+  protectedPaths:
+    - ".engineering/**"
+    - ".github/**"
+    - ".opencode/**"
+    - "ci/**"
+    - "scripts/**"
+    - "package*.json"
+    - "tsconfig.json"
+    - "tests/**"
+  maxSecondsPerCheck: 120

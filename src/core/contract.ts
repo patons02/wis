@@ -82,11 +82,13 @@ type Id = { id: string };
 type Item = {
   metadata: {
     id: string;
+    title: string;
     jiraDigest?: string;
     githubIssue?: string;
     githubDigest?: string;
   };
   spec: {
+    type: string;
     requirements: Id[];
     fixtures?: (Id & { path: string })[];
     context?: { references: string[] };
@@ -111,9 +113,7 @@ export function readItem(root: string, key: string) {
     throw new Invalid("WIS009", "Mismatched ticket key");
   return item;
 }
-export function resolve(root: string, key: string) {
-  const item = readItem(root, key);
-  const dir = ".engineering/work-items/" + key + "/";
+export function profiles(root: string) {
   const team = read<{
     spec: {
       required: string[];
@@ -124,9 +124,16 @@ export function resolve(root: string, key: string) {
   const repo = read<{
     spec: {
       required: string[];
+      build?: "wis-typescript";
       runners: Record<string, { targets: string[] }>;
     };
   }>(root, ".engineering/repository.yaml", "repository").spec;
+  return { team, repo };
+}
+export function resolve(root: string, key: string) {
+  const item = readItem(root, key);
+  const dir = ".engineering/work-items/" + key + "/";
+  const { team, repo } = profiles(root);
   const s = item.spec;
   const requirements = ids(s.requirements),
     checks = ids(s.verification.checks);

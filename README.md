@@ -2,6 +2,20 @@
 
 WIS links a ticket's requirements to executable checks. This early TypeScript CLI validates local YAML contracts, resolves mandatory repository checks and records which acceptance criteria passed.
 
+## Build WIS features from OpenCode 2
+
+From a trusted checkout with Node.js 24 and OpenCode 2 configured:
+
+```sh
+npm ci --ignore-scripts
+npm run opencode:check
+npm run --silent wis -- doctor
+git switch -c feature/wis-show
+opencode
+```
+
+Start with `/wis-start` in the terminal UI. WIS-1 is the completed doctor feature. WIS-2 is a real starter feature with a contract and failing acceptance tests. Review it with `/wis-challenge WIS-2` and use `/wis-implement WIS-2` when ready. [Follow the self-hosting guide](docs/self-hosting.md) for verification, importing tickets and creating your own contracts.
+
 ## Try the offline example
 
 Use Node.js 24 on Linux or macOS. The tested version is pinned in `.nvmrc`. Install dependencies once, then run the demo without any Jira, GitHub or model credentials.
@@ -59,11 +73,11 @@ wis verify ENG-142 --base "$base" --head "$head"
 wis evidence ENG-142 --base "$base" --head "$head"
 ```
 
-Omitting the head for scope checks the index, working tree and untracked files. Commit verification uses clean temporary snapshots and the base policy. Git tree IDs and commit IDs bind the separate git-result.json report. The pilot accepts regular files only, with a 64 MiB Git buffer per invocation. Use self-contained tests without installed dependencies. Scope violations exit 2 before execution.
+Omitting the head for scope checks the index, working tree and untracked files. Commit verification uses clean temporary snapshots and the base policy. Git tree IDs and commit IDs bind the separate git-result.json report. The pilot accepts regular files only, with a 64 MiB Git buffer per invocation. The default profile expects self-contained tests. WIS itself opts into the locked TypeScript build profile. Scope violations exit 2 before execution.
 
 Bug fixes require an assertion failure in the named baseline check. Crashes and missing regression proof are inconclusive. Refactor invariants must pass on both revisions. Review feature baseline passes to see whether the tests actually distinguish the change. A local result is never an approval.
 
-## OpenCode pilot
+## Installing the generic templates in another repository
 
 Build WIS and put its CLI on your PATH (for example, run npm link in the built WIS checkout). In the target repository root run `wis init`. Review the two starter profiles and adjust the example unit target to an existing Node test. Ignore .wis/ in the target repository. Repeating init preserves edited files, reports conflicts and exits 1. No Jira account or model is needed for setup.
 

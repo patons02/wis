@@ -1,0 +1,12 @@
+apiVersion: engineering/v1alpha1
+kind: RepositoryProfile
+spec:
+  build: wis-typescript
+  required: []
+  runners:
+    unit:
+      adapter: node-test
+      targets: [tests/workflows.test.mjs, tests/init.test.mjs]
+    acceptance:
+      adapter: node-test
+      targets: []

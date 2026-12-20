@@ -1,3 +1,4 @@
+import { buildSnapshot } from "./build.js";
 import { randomUUID } from "node:crypto";
 import { validate } from "../core/contract.js";
 import fs from "node:fs";
@@ -169,6 +170,10 @@ export async function compare(
       )
         throw new Invalid("WIS012", "Stale Git evidence");
       return r;
+    }
+    if (plan.repo.build === "wis-typescript") {
+      buildSnapshot(before);
+      buildSnapshot(after);
     }
     const baseline = await checks(before, plan);
     const candidate = await checks(after, plan);

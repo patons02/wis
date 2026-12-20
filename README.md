@@ -2,6 +2,8 @@
 
 WIS links a ticket's requirements to executable checks. This early TypeScript CLI validates local YAML contracts, resolves mandatory repository checks and records which acceptance criteria passed.
 
+For Codex, OpenCode 2 and other coding agents, start with [AGENTS.md](AGENTS.md). It covers plain-language requests, contract review and verification.
+
 ## Build WIS features from OpenCode 2
 
 From a trusted checkout with Node.js 24 and OpenCode 2 configured:

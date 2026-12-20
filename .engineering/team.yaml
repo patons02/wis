@@ -3,6 +3,7 @@ kind: TeamPolicy
 spec:
   required: [unit]
   protectedPaths:
+    - "AGENTS.md"
     - ".engineering/**"
     - ".github/**"
     - ".opencode/**"

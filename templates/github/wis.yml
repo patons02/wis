@@ -1,0 +1,10 @@
+name: WIS
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  wis:
+    name: WIS
+    uses: patons02/wis/.github/workflows/wis-verify.yml@88910b7552743445b9b0bb8260f82d04191560eb9831cae397635c6a81d40207

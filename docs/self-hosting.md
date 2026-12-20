@@ -58,3 +58,13 @@ Run /wis-challenge, validate the contract and check the failure before committin
 - The wis-typescript build profile is restricted to the WIS toolchain. Run npm ci in the verifier first. For each Git snapshot WIS checks package.json, package-lock.json and tsconfig.json against the verifier, copies the matching installed dependency set and runs the fixed TypeScript compiler. It never installs candidate dependencies or runs candidate npm scripts. Toolchain changes need separate review and matching verifier pins.
 - With Docker isolation enabled the build uses a read-only source mount and a writable dist mount. The test container mounts the compiled snapshot read-only. Smoke checks are intentionally smaller than npm test. Always run the full suite separately.
 - To replay development of WIS-1 with preserved history, run `npm run selftest -- BASE_SHA HEAD_SHA` with the full contract and doctor implementation commit IDs. This also requires the original baseline assertion failure.
+
+### Reproduce the original WIS-1 comparison
+
+If your clone includes the original PR commits, run this from the self-hosting checkout after installing dependencies:
+
+```sh
+npm run selftest -- 10d9195d6a5c7fc9391a92300469052b28ee2f6e9fc5513dcd9a4b3212059239 19b27befba7f83eb368674256f45a5a074235e800e42a9949ebb4fddead5f412
+```
+
+The first revision contains the tests and no doctor command. The second adds doctor within the agreed scope. In a shallow clone or after a squash merge, use the no-argument selftest to check the current committed build instead.

@@ -1,0 +1,11 @@
+apiVersion: engineering/v1alpha1
+kind: RepositoryProfile
+spec:
+  required: []
+  runners:
+    unit:
+      adapter: node-test
+      targets: [test/unit.test.mjs]
+    acceptance:
+      adapter: node-test
+      targets: []

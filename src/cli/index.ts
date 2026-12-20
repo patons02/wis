@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { compare } from "../adapters/git.js";
 import { Command, CommanderError } from "commander";
 import fs from "node:fs";
 import path from "node:path";
@@ -39,8 +40,29 @@ function digest(root: string, contract: boolean) {
   walk("");
   return "sha256:" + h.digest("hex");
 }
-for (const op of ["validate", "resolve", "verify", "evidence"]) {
-  cli.command(op + " <key>").action(async (key: string) => {
+for (const op of ["validate", "resolve", "verify", "evidence", "scope"]) {
+  const cmd = cli.command(op + " <key>");
+  if (["scope", "verify", "evidence"].includes(op))
+    cmd.option("--base <sha>").option("--head <sha>");
+  cmd.action(async (key: string, opts: { base?: string; head?: string }) => {
+    if (opts.base || opts.head || op === "scope") {
+      if (!opts.base) throw new Invalid("WIS009", "--base required");
+      const result = await compare(
+        rootDir(),
+        key,
+        opts.base,
+        opts.head,
+        op,
+        toolVersion,
+      );
+      process.exitCode =
+        !result.verdict || result.verdict === "passed"
+          ? 0
+          : result.verdict === "failed"
+            ? 1
+            : 3;
+      return print(result);
+    }
     const root = rootDir(),
       plan = resolve(root, key);
     if (op === "validate") return print({ ok: true, key }, key + " valid");

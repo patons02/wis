@@ -15,7 +15,10 @@ export class Invalid extends Error {
 const ajv = new Ajv2020({ strictRequired: false });
 export function validate(schema: string, value: unknown) {
   if (!ajv.getSchema(schema)) {
-    const url = new URL("../../schemas/" + schema + ".schema.json", import.meta.url);
+    const url = new URL(
+      "../../schemas/" + schema + ".schema.json",
+      import.meta.url,
+    );
     ajv.addSchema(JSON.parse(fs.readFileSync(url, "utf8")), schema);
   }
   const check = ajv.getSchema(schema)!;
@@ -77,7 +80,7 @@ function read<T>(root: string, name: string, schema: string): T {
 }
 type Id = { id: string };
 type Item = {
-  metadata: { id: string };
+  metadata: { id: string; jiraDigest?: string };
   spec: {
     requirements: Id[];
     fixtures?: (Id & { path: string })[];

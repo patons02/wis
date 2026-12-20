@@ -4,10 +4,16 @@ import { safe } from "../core/contract.js";
 
 export function parseTap(data: string, target?: string) {
   const parser = new Parser({ strict: true });
+  let assertions = 0,
+    otherFailures = 0;
   let tests = 0,
     invalid = false;
   parser.on("result", (r: Result) => {
     if (!r.closingTestPoint && r.name !== target) tests++;
+    if (!r.ok && !r.closingTestPoint) {
+      if (r.diag?.code === "ERR_ASSERTION") assertions++;
+      else otherFailures++;
+    }
     if (r.skip || r.todo || r.tapError) invalid = true;
   });
   parser.on("extra", () => {
@@ -29,7 +35,16 @@ export function parseTap(data: string, target?: string) {
       outcome: "error",
       reason: "WIS011: incomplete, skipped or invalid TAP",
     };
-  return { tests, outcome: result.ok ? "passed" : "failed" };
+  if (!result.ok) {
+    if (
+      assertions &&
+      !otherFailures &&
+      !result.failures.some((f) => f.tapError)
+    )
+      return { tests, outcome: "failed", reason: "assertion" };
+    return { tests, outcome: "error", reason: "Non-assertion failure" };
+  }
+  return { tests, outcome: "passed" };
 }
 export type Check = {
   id: string;

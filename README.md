@@ -46,3 +46,19 @@ Run `npm run typecheck` and `npm test` from the repository root. The tests build
 Run verification only on trusted code. Tests execute with your local OS permissions. An empty child environment and a timeout do not isolate filesystem or network access. The local digest scans regular files except directories named .git, .wis, node_modules, dist and coverage. Symlinks are rejected. Keep credentials and generated output outside the sample.
 
 A local pass does not establish Git scope, baseline regression proof or approval. Git-bound verification, protected CI, Jira import and OpenCode commands are planned. This version supports the Node test adapter only. The npm package is marked private to avoid accidental registry publication.
+
+## Compare two commits
+
+Use the built CLI in the root of a trusted Git repository containing an approved contract on the base revision. Supply full commit IDs. For example, with one implementation commit following a contract commit:
+
+```sh
+base=$(git rev-parse HEAD^)
+head=$(git rev-parse HEAD)
+wis scope ENG-142 --base "$base"
+wis verify ENG-142 --base "$base" --head "$head"
+wis evidence ENG-142 --base "$base" --head "$head"
+```
+
+Omitting the head for scope checks the index, working tree and untracked files. Commit verification uses clean temporary snapshots and the base policy. Git tree IDs and commit IDs bind the separate git-result.json report. The pilot accepts regular files only, with a 64 MiB Git buffer per invocation. Use self-contained tests without installed dependencies. Scope violations exit 2 before execution.
+
+Bug fixes require an assertion failure in the named baseline check. Crashes and missing regression proof are inconclusive. Refactor invariants must pass on both revisions. Review feature baseline passes to see whether the tests actually distinguish the change. A local result is never an approval.

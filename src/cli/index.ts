@@ -34,8 +34,12 @@ cli
 cli
   .command("import <ref>")
   .description("Fetch a ticket into ignored local review files")
-  .action(async (ref: string) => {
-    print(await importTicket(rootDir(), ref));
+  .option(
+    "--key <key>",
+    "Choose a local key for a GitHub issue (default GH-number)",
+  )
+  .action(async (ref: string, opts: { key?: string }) => {
+    print(await importTicket(rootDir(), ref, opts.key));
   });
 cli
   .command("drift <key>")

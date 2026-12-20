@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
         with:
           repository: patons02/wis
-          ref: "802b34963d846ff3c876b6d00893cc4e41078cc9bf6cc13495c8962b3ef3d20c"
+          ref: "31c1a55789ed85e090dbbe86120232b0a2c35dabf56d3c1a8c4772084164be39"
           path: tooling
           persist-credentials: false
       - uses: actions/setup-node@c51defed3c66206641406608e98ae1bd1e8d327f

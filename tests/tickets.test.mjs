@@ -23,7 +23,7 @@ function setup(t) {
     Object.assign(item.metadata, metadata);
     fs.writeFileSync(reviewed, stringify(item));
   }
-  function invoke(cmd, ref, response, status = 0, env = {}) {
+  function invoke(cmd, ref, response, status = 0, env = {}, args = []) {
     const preload =
       'globalThis.fetch=async(url,options)=>{if(options.method!=="GET"||options.redirect!=="error")throw Error();(await import("node:fs")).writeFileSync("request",String(url));return Response.json(' +
       JSON.stringify(response) +
@@ -38,6 +38,7 @@ function setup(t) {
         path.resolve("dist/cli/index.js"),
         cmd,
         ref,
+        ...args,
         "--json",
       ],
       {
@@ -161,4 +162,83 @@ test("failures are never reported as unchanged", (t) => {
   invoke("import", "../ENG-142", issue, 2);
   invoke("import", "ENG-142", {}, 3);
   assert.ok(!fs.existsSync(file(".wis/ENG-142/snapshot.json")));
+});
+
+const gh = {
+  number: 42,
+  title: "Retry",
+  body: "Return an existing order.",
+  html_url: "https://github.com/example/service/issues/42",
+  labels: ["internal"],
+  comments: 1,
+  user: { login: "private" },
+};
+test("GitHub URL, short form, alias, drift and source isolation", (t) => {
+  const { invoke, file, link } = setup(t);
+  const r = invoke("import", gh.html_url, gh, 0, {
+    WIS_GITHUB_TOKEN: "fake-secret",
+  });
+  assert.equal(r.key, "GH-42");
+  assert.equal(r.githubIssue, "example/service#42");
+  assert.equal(
+    fs.readFileSync(file("request"), "utf8"),
+    "https://api.github.com/repos/example/service/issues/42",
+  );
+  const raw = fs.readFileSync(file(".wis/GH-42/snapshot.json"), "utf8");
+  assert.deepEqual(JSON.parse(raw), {
+    githubIssue: r.githubIssue,
+    title: gh.title,
+    body: gh.body,
+  });
+  const a = invoke("import", "Example/Service#42", gh, 0, {}, [
+    "--key",
+    "ENG-142",
+  ]);
+  link({ githubIssue: a.githubIssue, githubDigest: a.githubDigest });
+  assert.equal(
+    invoke("drift", "ENG-142", {
+      ...gh,
+      comments: 7,
+      state: "closed",
+      labels: [],
+    }).status,
+    "unchanged",
+  );
+  assert.equal(
+    invoke("drift", "ENG-142", { ...gh, body: "New requirement" }, 1).status,
+    "changed",
+  );
+  assert.equal(
+    invoke("drift", "ENG-142", { ...gh, title: "Changed" }, 1).status,
+    "changed",
+  );
+  invoke("drift", "ENG-142", 403, 3);
+  invoke("import", "ENG-142", issue, 2);
+  invoke(
+    "import",
+    "another/service#42",
+    { ...gh, html_url: "https://github.com/another/service/issues/42" },
+    2,
+  );
+  assert.equal(fs.readFileSync(file(".wis/GH-42/snapshot.json"), "utf8"), raw);
+  link({ jiraDigest: digest({}) });
+  assert.equal(invoke("drift", "ENG-142", gh, 2).errors[0].code, "WIS009");
+});
+test("reject PRs, mismatched responses and invalid GitHub references", (t) => {
+  const { invoke, file } = setup(t);
+  for (const ref of [
+    "example/..#1",
+    "example/service#0",
+    "https://fake.invalid/example/service/issues/42",
+    "https://github.com/example/service/pull/42",
+  ])
+    invoke("import", ref, gh, 2);
+  invoke("import", "example/service#42", { ...gh, pull_request: {} }, 2);
+  invoke("import", "example/service#42", { ...gh, number: 43 }, 3);
+  assert.ok(!fs.existsSync(file(".wis/GH-42/snapshot.json")));
+  invoke("import", "example/service#42", { ...gh, body: null });
+  assert.match(
+    fs.readFileSync(file(".wis/GH-42/questions.json"), "utf8"),
+    /no description/,
+  );
 });

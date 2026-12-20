@@ -30,13 +30,35 @@
         "jiraDigest": {
           "type": "string",
           "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "githubIssue": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*/[a-z0-9._-]+#[1-9][0-9]*$"
+        },
+        "githubDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
         }
       },
       "required": [
         "id",
         "title"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentRequired": {
+        "githubIssue": [
+          "githubDigest"
+        ],
+        "githubDigest": [
+          "githubIssue"
+        ]
+      },
+      "not": {
+        "required": [
+          "jiraDigest",
+          "githubDigest"
+        ]
+      }
     },
     "spec": {
       "type": "object",

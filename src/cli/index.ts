@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { importTicket, drift } from "./tickets.js";
+import { doctor } from "./doctor.js";
 import { list, scaffold } from "./work.js";
 import { compare } from "../adapters/git.js";
 import { init } from "./init.js";
@@ -65,6 +66,23 @@ cli
   .description("Create an incomplete contract and a failing test")
   .action((key) => {
     print(scaffold(rootDir(), key));
+  });
+cli
+  .command("doctor")
+  .description("Check local prerequisites and report optional integrations")
+  .action(() => {
+    const result = doctor(rootDir());
+    print(
+      result,
+      result.checks
+        .map((c) =>
+          [c.ok ? "OK" : c.required ? "ERROR" : "WARN", c.id, c.detail].join(
+            " ",
+          ),
+        )
+        .join("\n"),
+    );
+    if (!result.ok) process.exitCode = 1;
   });
 function digest(root: string, contract: boolean) {
   const h = createHash("sha256");

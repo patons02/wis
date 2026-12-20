@@ -1,0 +1,48 @@
+# WIS · Work Item Specification
+
+WIS links a ticket's requirements to executable checks. This early TypeScript CLI validates local YAML contracts, resolves mandatory repository checks and records which acceptance criteria passed.
+
+## Try the offline example
+
+Use Node.js 24 on Linux or macOS. The tested version is pinned in `.nvmrc`. Install dependencies once, then run the demo without any Jira, GitHub or model credentials.
+
+```sh
+npm ci
+npm run demo
+```
+
+The demo copies a synthetic order service to a temporary directory. It verifies that retrying an order creates a duplicate and a conflicting payload goes unchallenged. It then replaces the implementation in the copy, detects stale evidence and checks all three behaviours again. Success means the demo observed both the expected failures and the subsequent fix.
+
+## Inspect a ticket
+
+From the repository root, build the CLI and enter the example application.
+
+```sh
+npm run build
+cd examples/order-service
+node ../../dist/cli/index.js validate ENG-142
+node ../../dist/cli/index.js resolve ENG-142 --json
+node ../../dist/cli/index.js verify ENG-142
+node ../../dist/cli/index.js evidence ENG-142 --json
+```
+
+The checked-in example is intentionally broken. The last two commands should exit 1. See the [ticket](examples/order-service/.engineering/work-items/ENG-142/work-item.yaml) and [reference fix](tests/fixed.mjs). Local evidence goes in the ignored `.wis/ENG-142/result.json`.
+
+| Command | Purpose |
+| --- | --- |
+| validate | Check schemas, references, coverage, policy and target paths without running tests |
+| resolve | Show the item, policy, repository profile and ordered jobs |
+| verify | Run local Node tests and write a result |
+| evidence | Read the last result and flag changes to inputs |
+
+Exit codes are 0 for success, 1 for unmet checks or stale evidence, 2 for invalid input and 3 for execution errors. Append `--json` for structured output.
+
+## Development
+
+Run `npm run typecheck` and `npm test` from the repository root. The tests build the CLI, exercise invalid contracts and run the full demo. See the [design](WIS-Design.md) for the proposed delivery workflow.
+
+## Pilot boundaries
+
+Run verification only on trusted code. Tests execute with your local OS permissions. An empty child environment and a timeout do not isolate filesystem or network access. The local digest scans regular files except directories named .git, .wis, node_modules, dist and coverage. Symlinks are rejected. Keep credentials and generated output outside the sample.
+
+A local pass does not establish Git scope, baseline regression proof or approval. Git-bound verification, protected CI, Jira import and OpenCode commands are planned. This version supports the Node test adapter only. The npm package is marked private to avoid accidental registry publication.

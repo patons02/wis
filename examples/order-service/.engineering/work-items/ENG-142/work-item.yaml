@@ -1,0 +1,38 @@
+apiVersion: engineering/v1alpha1
+kind: WorkItem
+metadata:
+  id: ENG-142
+  title: Prevent duplicate orders on retry
+  parent: ENG-100
+spec:
+  type: feature
+  intent:
+    outcome: Retrying an identical order returns the original order.
+    nonGoals: [Concurrent requests, Persistence across restarts]
+  requirements:
+    - id: REQ-001
+      description: Within one client session, identical retries create one order.
+    - id: REQ-002
+      description: Reusing the key with a different payload returns HTTP 409.
+  scope:
+    include: ["src/orders/**", "test/orders/**"]
+  fixtures:
+    - id: sample
+      path: fixtures/order.json
+  acceptance:
+    - id: AC-001
+      requirements: [REQ-001]
+      description: Two identical submissions return the same ID and leave one order.
+      check: retry
+    - id: AC-002
+      requirements: [REQ-002]
+      description: A changed quantity returns 409 and leaves the original unchanged.
+      check: conflict
+  verification:
+    checks:
+      - id: retry
+        runner: acceptance
+        target: tests/retry.test.mjs
+      - id: conflict
+        runner: acceptance
+        target: tests/conflict.test.mjs

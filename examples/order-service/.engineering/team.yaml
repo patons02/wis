@@ -1,0 +1,6 @@
+apiVersion: engineering/v1alpha1
+kind: TeamPolicy
+spec:
+  required: [unit]
+  protectedPaths: [".engineering/**", ".github/**", ".opencode/**", "package.json", "package-lock.json"]
+  maxSecondsPerCheck: 120

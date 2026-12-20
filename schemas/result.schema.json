@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "enum": [
+        "engineering/v1alpha1"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "WorkItemResult"
+      ]
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*-[1-9][0-9]*$"
+    },
+    "source": {
+      "enum": [
+        "local",
+        "ci"
+      ]
+    },
+    "baseSha": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "headSha": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "contractDigest": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "candidateDigest": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "toolVersion": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "scope": {
+      "enum": [
+        "passed",
+        "failed",
+        "unchecked"
+      ]
+    },
+    "baseline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "outcome": {
+            "enum": [
+              "passed",
+              "failed",
+              "skipped",
+              "error"
+            ]
+          },
+          "tests": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "outcome",
+          "tests",
+          "durationMs"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "candidate": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "outcome": {
+            "enum": [
+              "passed",
+              "failed",
+              "skipped",
+              "error"
+            ]
+          },
+          "tests": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "outcome",
+          "tests",
+          "durationMs"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "check": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          },
+          "outcome": {
+            "enum": [
+              "passed",
+              "failed",
+              "skipped",
+              "error"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "check",
+          "outcome"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "verdict": {
+      "enum": [
+        "passed",
+        "failed",
+        "inconclusive"
+      ]
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "key",
+    "source",
+    "baseSha",
+    "headSha",
+    "contractDigest",
+    "candidateDigest",
+    "toolVersion",
+    "scope",
+    "baseline",
+    "candidate",
+    "criteria",
+    "verdict"
+  ],
+  "additionalProperties": false
+}

@@ -76,4 +76,33 @@ The plan commands request read-only behaviour. Configure actual permissions sepa
 
 ## GitHub Actions
 
-See the [advisory workflow guide](docs/github-actions.md) for the pinned caller template, review boundaries and sandbox checklist. The reusable workflow runs only when called. Jira import is a later milestone.
+See the [advisory workflow guide](docs/github-actions.md) for the pinned caller template, review boundaries and sandbox checklist. The reusable workflow runs only when called.
+
+## Jira Cloud
+
+Run from a repository with a WIS profile. Set WIS_JIRA_SITE to your HTTPS site (for example https://example.atlassian.net), WIS_JIRA_EMAIL to the account email and WIS_JIRA_TOKEN to its API token via a secret manager. Optionally set WIS_JIRA_CRITERIA_FIELD to a field such as customfield_12345. This adapter uses site-based Basic authentication, reads one issue and never writes to Jira.
+
+```sh
+wis import ENG-142
+wis drift ENG-142 --json
+```
+
+Import creates .wis/ENG-142/{snapshot.json,draft.yaml,questions.json} and ignores local data. It refreshes the snapshot and questions but preserves any draft. Review unsupported rich text, resolve questions and write a complete contract under .engineering/work-items/ENG-142/work-item.yaml. Keep metadata.jiraDigest from the reviewed snapshot. Never commit private ticket text to a public repository. Run drift after the contract validates. On reimport reconcile changes before adopting the new digest printed by import.
+
+Drift compares the selected fields (key, summary, structured description, parent key and optional criteria). Keep the site and field configuration consistent. Exit 0 means unchanged, 1 means changed or unlinked, 2 means invalid input and 3 means the check could not complete. Run imports outside pull request workflows. Credentials and raw snapshots do not belong in CI.
+
+## GitHub Issues
+
+Use a GitHub.com issue URL or a quoted repository reference. These examples use a fictional ticket. Public issues need no token. For private repositories supply WIS_GITHUB_TOKEN with read-only Issues access to that repository.
+
+```sh
+wis import 'example/service#42'
+# Equivalent URL with a project-specific local key
+wis import https://github.com/example/service/issues/42 --key ORDERS-42
+```
+
+The default key is GH-42. Choose a distinct key for another repository's issue 42. Each key has its own draft, snapshot and questions. Use the local key for OpenCode, verification and the PR marker (for example, Work-Item: ORDERS-42).
+
+After review, keep both metadata.githubIssue and metadata.githubDigest from the draft when completing the work item. Run `wis drift ORDERS-42` against that reviewed contract. Drift reads the original repository and issue number automatically. It compares title and Markdown body, ignoring comments, labels, state and assignees. Changes in comments must be promoted to the issue body to affect drift. Jira and GitHub links are mutually exclusive. No PR imports, automatic ticket updates or comment writes.
+
+Inspect source metadata and drafts before publishing. A private issue link can itself reveal confidential information. The CLI keeps import files local and cannot determine whether a public contract is appropriate.

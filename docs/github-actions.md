@@ -27,3 +27,7 @@ The workflow does not permit mixed changes or standalone policy maintenance. Rev
 The runner builds pinned tooling with no candidate install step. Each test receives one read-only snapshot inside a disposable Docker container with networking disabled and no credentials passed. The host evaluates TAP and writes the summary. Test output can be misleading, so retain human review. The Node image uses a version tag. Pin an approved image digest before enforcement. This pilot assumes hosted Linux, Docker, public tooling access and a complete Git history.
 
 Local tests use temporary repositories and the local Node adapter. They do not exercise GitHub permissions, Docker availability, image pulls, actual trigger behaviour or required-check identity. Complete the checklist in a sandbox before making it mandatory.
+
+## Ticket sources
+
+Use the local work item key in the PR body even when the source is GitHub Issues. For example, an import of example/service#42 normally uses Work-Item: GH-42. The pinned verifier accepts both source metadata formats. CI reads the approved contract from Git and performs no ticket lookups. Run drift separately in a trusted environment. Neither Jira nor GitHub issue credentials are required by the verifier.

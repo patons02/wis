@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { importTicket, drift } from "./tickets.js";
 import { compare } from "../adapters/git.js";
 import { init } from "./init.js";
 import { Command, CommanderError } from "commander";
@@ -29,6 +30,24 @@ cli
     const report = init(process.cwd());
     print(report);
     if (!report.ok) process.exitCode = 1;
+  });
+cli
+  .command("import <ref>")
+  .description("Fetch a ticket into ignored local review files")
+  .option(
+    "--key <key>",
+    "Choose a local key for a GitHub issue (default GH-number)",
+  )
+  .action(async (ref: string, opts: { key?: string }) => {
+    print(await importTicket(rootDir(), ref, opts.key));
+  });
+cli
+  .command("drift <key>")
+  .description("Compare reviewed intent with the ticket source")
+  .action(async (key: string) => {
+    const result = await drift(rootDir(), key);
+    print(result);
+    process.exitCode = result.status === "unchanged" ? 0 : 1;
   });
 function digest(root: string, contract: boolean) {
   const h = createHash("sha256");

@@ -26,7 +26,7 @@ test("classify only single-key contracts separately", () => {
   ])
     assert.throws(() => classify(files, "ENG-143"));
 });
-test("simulate contract, failure, fix, stale base and protected edit", async (t) => {
+test("simulate GitHub-linked contract, failure, fix, stale base and protected edit", async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "wis-ci-"));
   t.after(() => fs.rmSync(root, { force: true, recursive: true }));
   const git = (...args) =>
@@ -53,6 +53,19 @@ test("simulate contract, failure, fix, stale base and protected edit", async (t)
   });
   fs.writeFileSync(path.join(root, ".gitignore"), ".wis/\n");
   const start = snapshot();
+  // CI validates reviewed GitHub metadata entirely offline.
+  const contract = path.join(
+    root,
+    ".engineering/work-items/ENG-142/work-item.yaml",
+  );
+  const yaml = fs
+    .readFileSync(contract, "utf8")
+    .replace(
+      "metadata:",
+      "metadata:\n  githubIssue: example/service#42\n  githubDigest: sha256:" +
+        "a".repeat(64),
+    );
+  fs.writeFileSync(contract, yaml);
   const target = path.join(
     root,
     ".engineering/work-items/ENG-142/tests/retry.test.mjs",

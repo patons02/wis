@@ -45,7 +45,7 @@ Run `npm run typecheck` and `npm test` from the repository root. The tests build
 
 Run verification only on trusted code. Tests execute with your local OS permissions. An empty child environment and a timeout do not isolate filesystem or network access. The local digest scans regular files except directories named .git, .wis, node_modules, dist and coverage. Symlinks are rejected. Keep credentials and generated output outside the sample.
 
-A local pass does not establish Git scope, baseline regression proof or approval. Git-bound verification, protected CI, Jira import are planned. This version supports the Node test adapter only. The npm package is marked private to avoid accidental registry publication.
+A working-tree pass does not establish Git scope, baseline regression proof or approval. Use the commit comparison below for Git evidence. This version supports the Node test adapter only. The npm package is marked private to avoid accidental registry publication.
 
 ## Compare two commits
 
@@ -73,3 +73,7 @@ Build WIS and put its CLI on your PATH (for example, run npm link in the built W
 4. Run `wis verify ENG-142` manually if necessary. Use `/verify ENG-142` for a read-only summary of that local evidence.
 
 The plan commands request read-only behaviour. Configure actual permissions separately. The prompts are not an access control. Without OpenCode the CLI and npm demo exercise the same checks.
+
+## GitHub Actions
+
+See the [advisory workflow guide](docs/github-actions.md) for the pinned caller template, review boundaries and sandbox checklist. The reusable workflow runs only when called. Jira import is a later milestone.

@@ -1,0 +1,26 @@
+apiVersion: engineering/v1alpha1
+kind: WorkItem
+metadata:
+  id: WIS-2
+  title: Show a compact work item summary
+spec:
+  type: feature
+  intent:
+    outcome: Let an engineer read one ticket without the full execution plan.
+  requirements:
+    - id: REQ-001
+      description: "wis show KEY --json returns exactly id, title, type and criteria (an array of acceptance IDs in declaration order)."
+    - id: REQ-002
+      description: Human output includes the key and title. Unknown keys use the existing WIS003 error.
+  scope:
+    include: [src/cli/index.ts, src/cli/show.ts]
+  acceptance:
+    - id: AC-001
+      requirements: [REQ-001, REQ-002]
+      description: Show either tracked item from its YAML and reject missing tickets.
+      check: show
+  verification:
+    checks:
+      - id: show
+        runner: acceptance
+        target: tests/show.test.mjs

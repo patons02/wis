@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { importTicket, drift } from "./tickets.js";
+import { list, scaffold } from "./work.js";
 import { compare } from "../adapters/git.js";
 import { init } from "./init.js";
 import { Command, CommanderError } from "commander";
@@ -49,6 +50,22 @@ cli
     print(result);
     process.exitCode = result.status === "unchanged" ? 0 : 1;
   });
+cli
+  .command("list")
+  .description("List tracked work items")
+  .action(() => {
+    const items = list(rootDir());
+    print(
+      items,
+      items.map((t) => t.key + "  " + t.title).join("\n") || "No work items",
+    );
+  });
+cli
+  .command("scaffold <key>")
+  .description("Create an incomplete contract and a failing test")
+  .action((key) => {
+    print(scaffold(rootDir(), key));
+  });
 function digest(root: string, contract: boolean) {
   const h = createHash("sha256");
   function walk(dir: string) {
@@ -68,7 +85,14 @@ function digest(root: string, contract: boolean) {
   walk("");
   return "sha256:" + h.digest("hex");
 }
-for (const op of ["validate", "resolve", "verify", "evidence", "scope"]) {
+for (const op of [
+  "validate",
+  "resolve",
+  "verify",
+  "evidence",
+  "scope",
+  "status",
+]) {
   const cmd = cli.command(op + " <key>");
   if (["scope", "verify", "evidence"].includes(op))
     cmd.option("--base <sha>").option("--head <sha>");
@@ -99,6 +123,24 @@ for (const op of ["validate", "resolve", "verify", "evidence", "scope"]) {
       file = safe(root, ".wis/" + key + "/result.json");
     const contractDigest = digest(root, true),
       candidateDigest = digest(root, false);
+    if (op === "status") {
+      const checks = plan.jobs.map((j) => j.id);
+      if (!fs.existsSync(file))
+        return print({ key, checks, status: "unverified" });
+      const r = JSON.parse(fs.readFileSync(file, "utf8"));
+      validate("result", r);
+      const fresh =
+        r.key === key &&
+        r.contractDigest === contractDigest &&
+        r.candidateDigest === candidateDigest &&
+        r.toolVersion === toolVersion;
+      return print({
+        key,
+        checks,
+        status: fresh ? r.verdict : "stale",
+        criteria: fresh ? r.criteria : [],
+      });
+    }
     if (op === "evidence") {
       if (!fs.existsSync(file)) throw new Invalid("WIS003", "No local result");
       const previous = JSON.parse(fs.readFileSync(file, "utf8"));

@@ -54,6 +54,11 @@
             ],
             "additionalProperties": false
           }
+        },
+        "build": {
+          "enum": [
+            "wis-typescript"
+          ]
         }
       },
       "required": [

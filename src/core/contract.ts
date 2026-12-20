@@ -80,7 +80,12 @@ function read<T>(root: string, name: string, schema: string): T {
 }
 type Id = { id: string };
 type Item = {
-  metadata: { id: string; jiraDigest?: string };
+  metadata: {
+    id: string;
+    jiraDigest?: string;
+    githubIssue?: string;
+    githubDigest?: string;
+  };
   spec: {
     requirements: Id[];
     fixtures?: (Id & { path: string })[];
@@ -97,11 +102,18 @@ function ids(xs: Id[]) {
   if (set.size !== xs.length) throw new Invalid("WIS007", "Duplicate ID");
   return set;
 }
-export function resolve(root: string, key: string) {
+export function readItem(root: string, key: string) {
   if (!/^[A-Z][A-Z0-9_]*-[1-9][0-9]*$/.test(key))
     throw new Invalid("WIS009", "Invalid key");
   const dir = ".engineering/work-items/" + key + "/";
   const item = read<Item>(root, dir + "work-item.yaml", "work-item");
+  if (item.metadata.id !== key)
+    throw new Invalid("WIS009", "Mismatched ticket key");
+  return item;
+}
+export function resolve(root: string, key: string) {
+  const item = readItem(root, key);
+  const dir = ".engineering/work-items/" + key + "/";
   const team = read<{
     spec: {
       required: string[];
@@ -115,8 +127,6 @@ export function resolve(root: string, key: string) {
       runners: Record<string, { targets: string[] }>;
     };
   }>(root, ".engineering/repository.yaml", "repository").spec;
-  if (item.metadata.id !== key)
-    throw new Invalid("WIS009", "Mismatched ticket key");
   const s = item.spec;
   const requirements = ids(s.requirements),
     checks = ids(s.verification.checks);

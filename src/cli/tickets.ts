@@ -1,15 +1,39 @@
+import { github } from "../adapters/github.js";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { stringify } from "yaml";
-import { Invalid, resolve, safe } from "../core/contract.js";
+import { Invalid, resolve, readItem, safe } from "../core/contract.js";
 import { jira } from "../adapters/jira.js";
 import { validKey, type Ticket } from "../adapters/tickets.js";
 
 function save(root: string, ticket: Ticket) {
   const { key, title, description, metadata, snapshot, questions } = ticket;
   const prefix = ".wis/" + key + "/";
+  // Avoid silently overwriting a different repository's ticket with the same number.
+  const expected = metadata.githubIssue ?? key;
+  const previous = safe(root, prefix + "snapshot.json");
+  if (fs.existsSync(previous)) {
+    const old = JSON.parse(fs.readFileSync(previous, "utf8"));
+    if ((old.githubIssue ?? old.key) !== expected)
+      throw new Invalid(
+        "WIS006",
+        "Different ticket already cached. Choose another key.",
+      );
+  }
+  if (
+    fs.existsSync(
+      safe(root, ".engineering/work-items/" + key + "/work-item.yaml"),
+    )
+  ) {
+    const reviewed = readItem(root, key).metadata;
+    if (
+      (reviewed.githubIssue || reviewed.jiraDigest) &&
+      (reviewed.githubIssue ?? key) !== expected
+    )
+      throw new Invalid("WIS006", "Key linked to another ticket");
+  }
   const dir = safe(root, prefix.slice(0, -1));
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   const ignore = safe(root, ".wis/.gitignore");
@@ -74,17 +98,24 @@ function save(root: string, ticket: Ticket) {
     ...metadata,
   };
 }
-export async function importTicket(root: string, ref: string) {
+export async function importTicket(root: string, ref: string, alias?: string) {
+  if (ref.includes("/") || ref.includes("#"))
+    return save(root, await github(ref, alias));
+  if (alias !== undefined)
+    throw new Invalid("WIS009", "--key applies to GitHub Issues only");
   return save(root, await jira(ref));
 }
 export async function drift(root: string, key: string) {
   const meta = resolve(root, validKey(key)).item.metadata;
-  if (!meta.jiraDigest) return { key, status: "unlinked" };
-  const current = (await jira(key)).metadata.jiraDigest;
+  const reviewed = meta.githubDigest ?? meta.jiraDigest;
+  if (!reviewed) return { key, status: "unlinked" };
+  const current = meta.githubIssue
+    ? (await github(meta.githubIssue, key)).metadata.githubDigest
+    : (await jira(key)).metadata.jiraDigest;
   return {
     key,
-    status: current === meta.jiraDigest ? "unchanged" : "changed",
-    reviewed: meta.jiraDigest,
+    status: current === reviewed ? "unchanged" : "changed",
+    reviewed,
     current,
   };
 }

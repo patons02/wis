@@ -76,4 +76,17 @@ The plan commands request read-only behaviour. Configure actual permissions sepa
 
 ## GitHub Actions
 
-See the [advisory workflow guide](docs/github-actions.md) for the pinned caller template, review boundaries and sandbox checklist. The reusable workflow runs only when called. Jira import is a later milestone.
+See the [advisory workflow guide](docs/github-actions.md) for the pinned caller template, review boundaries and sandbox checklist. The reusable workflow runs only when called.
+
+## Jira Cloud
+
+Run from a repository with a WIS profile. Set WIS_JIRA_SITE to your HTTPS site (for example https://example.atlassian.net), WIS_JIRA_EMAIL to the account email and WIS_JIRA_TOKEN to its API token via a secret manager. Optionally set WIS_JIRA_CRITERIA_FIELD to a field such as customfield_12345. This adapter uses site-based Basic authentication, reads one issue and never writes to Jira.
+
+```sh
+wis import ENG-142
+wis drift ENG-142 --json
+```
+
+Import creates .wis/ENG-142/{snapshot.json,draft.yaml,questions.json} and ignores local data. It refreshes the snapshot and questions but preserves any draft. Review unsupported rich text, resolve questions and write a complete contract under .engineering/work-items/ENG-142/work-item.yaml. Keep metadata.jiraDigest from the reviewed snapshot. Never commit private ticket text to a public repository. Run drift after the contract validates. On reimport reconcile changes before adopting the new digest printed by import.
+
+Drift compares the selected fields (key, summary, structured description, parent key and optional criteria). Keep the site and field configuration consistent. Exit 0 means unchanged, 1 means changed or unlinked, 2 means invalid input and 3 means the check could not complete. Run imports outside pull request workflows. Credentials and raw snapshots do not belong in CI.
